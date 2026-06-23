@@ -10,6 +10,8 @@
 [![Claude Code](https://img.shields.io/badge/Claude_Code-compatible-D97757)](#)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](#-license)
 
+**English** · [简体中文](README.zh-CN.md)
+
 </div>
 
 ---
@@ -54,6 +56,7 @@ Every value is traced to where it came from (`HTML computed style`, `Figma dev m
 | 🔁 **Drift-fixing loop** | Prioritized, evidence-backed diff list classified by layer. Stop-and-ask after 3 failed loops instead of flailing. |
 | 📱 **No-live-preview mode** | Text-based progress + region diff reports for channels (e.g. WeChat) where the user can't see a local render. |
 | 🎯 **Ultra-fidelity HTML→component mode** | A strict sub-mode for converting **runnable HTML** into framework components **pixel-for-pixel** (see below). |
+| 📋 **Complete element inventory** | Enumerates *every* layout-bearing element (box model + tokens), records spacing as relationships between elements, and tokenizes uniform heights/spacing — so they stay uniform in the build instead of drifting a pixel at a time. |
 
 ---
 
