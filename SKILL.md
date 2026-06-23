@@ -5,6 +5,8 @@ description: Use when a UI must be built or aligned from a visual source such as
 
 # Design Spec First UI Build
 
+> 中文说明 / Chinese guide: [README.zh-CN.md](README.zh-CN.md)
+
 ## Overview
 
 When a UI must match a prototype, do not jump straight from screenshot or HTML to code. First convert the visual source into an explicit design specification, confirm behavior and motion, then implement against that spec and verify with screenshots.
