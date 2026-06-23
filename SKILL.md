@@ -101,7 +101,7 @@ Before implementation, write a design spec. It must include:
 - **Layout:** viewport, container sizes, grid/flex structure, alignment, spacing, fixed vs responsive dimensions.
 - **Design tokens:** colors, gradients, typography, radius, borders, shadows, opacity, blur, z-index/layering.
 - **Existing status:** which current tokens/components already match, which should be preserved, which must be overridden.
-- **Components:** component inventory, parent/children relationships, key dimensions, internal spacing, text hierarchy, icons, controls.
+- **Components:** a complete element inventory (every layout-bearing element, not just headline components — see 3a-bis), parent/children relationships, per-element box model, internal spacing, inter-element gaps, text hierarchy, icons, controls.
 - **States:** empty, loading, hover, active, selected, disabled, error, success, collapsed/expanded, dark/light when relevant.
 - **Motion:** transitions, easing, duration, transform origin, morph behavior, reduced-motion fallback.
 - **Interaction logic:** user actions, navigation, focus behavior, keyboard shortcuts, click targets, modal/overlay behavior.
@@ -122,6 +122,24 @@ Use source-native values before visual guessing:
 - **Native/mobile/desktop implementations:** extract platform-native layout primitives and constraints before translating: SwiftUI/UIKit, Jetpack Compose/Android View XML, Flutter widgets, React Native styles, Qt/QML, Electron/Tauri/web shell, WPF/Avalonia, or platform design tokens. Follow the relevant platform reference in `references/` when available.
 
 Every extracted value must say where it came from, for example `HTML computed style`, `Figma dev mode`, `screenshot INFERRED`, or `prototype motion`.
+
+### 3a-bis. Build A Complete Element Inventory
+
+After identifying the source type, enumerate the whole element tree before writing the rest of the spec. The most common cause of "looks roughly right but keeps drifting" is that extraction summarized a few headline components and silently defaulted everything else: a `div` whose height was never recorded, a gap between two cards that was never measured. The model then fills those unmeasured values with its own defaults, and that is exactly where the implementation diverges from the source. An element that is not in the inventory will not be measured, and an unmeasured element is where drift starts.
+
+So measure the whole tree, not the highlights:
+
+- **Enumerate every element, in document/visual order.** For HTML, walk the DOM top to bottom and list every layout-bearing node — containers, rows, cards, list items, text nodes, icons, controls. Do not collapse a nested structure into "a card". A wrapper that seems to exist only for spacing still counts; it usually owns the spacing you are trying to reproduce. For a screenshot/mockup, enumerate every visible box and region the same way.
+- **For each element, record its box model and tokens:** width and height (and whether each is fixed, min, max, or content-driven), padding, margin, border, radius, background, text color, font (family/size/weight/line-height), shadow, and opacity. For HTML use computed styles; for screenshots mark values `INFERRED`.
+- **Record spacing as relationships between elements, not only per-element values.** Spacing lives *between* elements, so a per-element dump misses it. For each container, capture the gap between its children (flex/grid `gap`, or the `margin` that creates the visual gap) and the padding from the container edge to its first and last child. Write each as a relationship, e.g. "gap between avatar and name = 8px", "row vertical rhythm = 12px".
+- **Run a consistency pass and tokenize.** Group elements that should share a value: rows that are the same height, cards with the same dimensions, a repeated spacing step, a single text size used in many places. Assign one token or named value per group instead of copying the number element by element — this is what makes heights and spacing actually uniform in the implementation instead of drifting by a pixel each time. If the source itself is inconsistent (e.g. one row is 1px taller, two "equal" gaps are 11px and 12px), record that explicitly as either a source fact to reproduce or a deliberate normalization — never leave it to chance, or the implementation will silently pick one at random.
+
+Capture this as a table (see the Element Inventory and Spacing Map sections of `templates/design-spec-template.md`) so nothing is skipped. For a large tree, inventory the repeated/primitive elements once as a reusable token group, then list each unique region — you do not need a separate row for the 50th identical list item, but you must state that all 50 share the inventoried values.
+
+The inventory measures what is *present and explicit* in the source. It does not, on its own, catch two other classes of drift, so pair it with these checks rather than treating a full inventory as the whole job:
+
+- **Environment-dependent values.** A value that is correct in the source can render differently once transplanted: `box-sizing: border-box` set via a global `*` selector does not inherit, the `rem` baseline shifts if the host's root `font-size` differs, and `font-family` falls through to the host font unless re-declared. These are not missing from the inventory — they are present and still break. After inventorying, run the environment-isolation pass (box-sizing on root *and* descendants, pinned rem baseline, explicit font-family) from `references/html-to-component-fidelity.md` whenever the target is a framework component.
+- **Source values that are present but defective.** A property can be in the inventory yet silently fail to render — an SVG with no `fill`, a malformed color, a referenced font that is never loaded. Recording the value is not enough; flag it. Carry these, plus any element you dropped or any wrapper you merged, into the Self-Diff Report (Dropped / Merge / Environment ledgers) in `references/html-to-component-fidelity.md`. A complete inventory and an honest self-diff are additive: the first proves you measured everything, the second proves nothing was silently lost or will silently misrender.
 
 ### 3b. Capture Motion And Interaction
 
@@ -333,6 +351,9 @@ Avoid these failure modes:
 
 - Starting work without a confirmed source, or silently picking one when several candidates exist.
 - Starting implementation immediately from a screenshot without extracting tokens and states.
+- Summarizing a few headline components instead of enumerating every element, so element heights and the spacing between elements are never measured and get filled with model defaults.
+- Recording per-element sizes but never recording the gaps and padding *between* elements, where most visible drift actually lives.
+- Copying the same height or spacing value element by element instead of tokenizing it, so "uniform" rows and gaps drift by a pixel each.
 - Asking the model to "make it look like this" repeatedly without a written diff.
 - Treating the design spec as a chat response instead of a file-backed development contract.
 - Continuing implementation from memory after a spec file exists.
