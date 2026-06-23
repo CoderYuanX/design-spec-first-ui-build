@@ -113,6 +113,30 @@
 
 ## Components
 
+### Element Inventory
+
+Enumerate every layout-bearing element in document/visual order. Identical repeated items can be inventoried once as a token group — note the repeat count instead of duplicating rows. Mark screenshot-derived values `INFERRED`.
+
+| # | Element / DOM path | Role | W × H (fixed/min/content) | Padding | Margin | BG / border / radius | Font (family/size/weight/lh) | Token group |
+|---|---|---|---|---|---|---|---|---|
+|   |   |   |   |   |   |   |   |   |
+
+### Spacing Map
+
+Spacing recorded as relationships between elements, not just per-element values.
+
+| Container | Between which children | Mechanism (gap / margin / padding) | Value | Source |
+|---|---|---|---|---|
+|   |   |   |   |   |
+
+### Consistency / Tokens
+
+- Uniform heights (group → value):
+- Repeated dimensions (group → value):
+- Spacing scale (steps used):
+- Shared text sizes:
+- Source inconsistencies (reproduce vs normalize):
+
 ### <Component Name>
 
 - Purpose:
