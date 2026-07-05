@@ -52,6 +52,7 @@ Every value is traced to where it came from (`HTML computed style`, `Figma dev m
 | 🪚 **Step-by-step project slicing** | Requires a project map, dependency direction, and testable implementation slices before broad UI edits. |
 | 🖥️ **Cross-platform UI fidelity** | Applies the same source-first process to web, desktop, iOS, Android, Flutter, React Native, SwiftUI, Compose, and QML. |
 | 🎬 **Motion & interaction as first-class** | Trigger, start/end, easing, duration, transform-origin, focus order, dismissal — captured before coding, not bolted on after. |
+| ✨ **Product-grade liveness layer** | When the source is a static screenshot/mockup, treats its silence as *underspecified*, not "no motion / no states" — applies a confirmable baseline (full state set, micro-interactions, scroll design, depth, real content, adaptation, performance) so the build runs like a product, not a screenshot. Business modules and real data stay confirm-first (see below). |
 | 🪜 **Layered implementation & verification** | Token → layout → component → state → motion. Verify after each layer so drift is always isolated to one place. |
 | 🔁 **Drift-fixing loop** | Prioritized, evidence-backed diff list classified by layer. Stop-and-ask after 3 failed loops instead of flailing. |
 | 📱 **No-live-preview mode** | Text-based progress + region diff reports for channels (e.g. WeChat) where the user can't see a local render. |
@@ -77,6 +78,21 @@ One rule: **mechanical 1:1 mapping — the source HTML is the only truth, no "op
 - **Ghost-overlay check** — overlay your component on the source screenshot at `opacity: 0.5` to surface sub-pixel deltas a side-by-side glance misses.
 
 > This mode was validated with a real RED→GREEN test: a baseline agent silently dropped `box-sizing` (overflow bug) and shipped an invalid border with no warning; with the rules, both were caught and reported.
+
+---
+
+## ✨ Highlight: Static source → product grade, not a screenshot
+
+A faithful build of a **static screenshot** rebuilds exactly one thing: the resting, happy-path, default-state, motionless frame. Real product screens are the other 90% the frame couldn't carry. When the source is static or thin, the skill treats its silence as **underspecified, not a spec for "one state, no motion, happy path only"** ([`references/product-liveness.md`](references/product-liveness.md)).
+
+It fills that gap **honestly** across 12 dimensions — state design, micro-interactions, real content density, scroll design, depth/layering, business atmosphere, detail polish, edge cases, adaptation, performance, token system, and per-stack motion-library choice — split by risk:
+
+- **Conventional baseline is applied and reported, not gated** — the full state set (loading/skeleton, empty, error+retry, pressed, selected, disabled), micro-interactions (press-back, stagger entrance, tab slide, modal, toast), scroll behavior (sticky, lazy-load, reveal), depth (layered shadows, radius scale, frosted bars), adaptation (responsive, safe-area, **dark mode**), and performance (skeletons, lazy images, transform/opacity-only). A *"just build it"* instruction is honored — it doesn't stall on approving standard micro-interactions.
+- **Structural / business decisions stay confirm-first** — what "add to cart" *does*, where a tap navigates, which business modules exist (coupons, countdown, live, ranking), and the real data source/shape are **never invented** from a single frame.
+- **Fidelity is preserved** — any value, motion, or state the source *does* specify is reproduced exactly and never overwritten by the baseline.
+- Ships with named easing/duration tokens, a **15-point product-grade self-check**, and a ready-made product-grade prompt.
+
+> Validated RED→GREEN: baseline agents gated everything behind blocking questions and shipped a flat resting UI; with the branch, agents apply the baseline, pick a motion approach with a trade-off, and flag structural/business items instead of inventing them.
 
 ---
 
@@ -135,6 +151,7 @@ design-spec-first-ui-build/
 │   └── design-spec-template.md               # Fill-in spec for full-scope work
 └── references/
     ├── visual-fidelity-checklist.md          # Post-implementation / polish checklist
+    ├── product-liveness.md                   # Static source → product-grade liveness kit
     ├── html-to-component-fidelity.md         # Ultra-fidelity HTML→component mode
     ├── cross-platform-ui-fidelity.md         # Platform translation and verification rules
     ├── mobile-native-fidelity.md             # iOS/Android/Flutter/React Native fidelity rules
