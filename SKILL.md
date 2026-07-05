@@ -79,7 +79,7 @@ For medium/low quality sources, mark inferred values clearly and list missing st
 
 ### 2. Choose Full, Fast, Or Lightweight Spec
 
-Use the full template for page-level, component-system, animation-heavy, or high-fidelity work.
+Use the full template for page-level, component-system, animation-heavy, or high-fidelity work. When the source is static or thin but the result must feel like a shipped product rather than a print-like screenshot, this is full-template work — author a Liveness section (see 3b and `references/product-liveness.md`), never the fast path.
 
 Use the fast path only when all are true:
 
@@ -160,6 +160,23 @@ For interaction, record:
 - Required states before implementation: default, hover, pressed, focus, selected, disabled, loading, empty, error, success, expanded/collapsed, modal/open.
 
 If any motion or interaction value is missing, ask a focused question or propose a clearly labeled default before coding.
+
+#### When The Source Is Static Or Thin — Build To Product Grade, Not Just The Frame
+
+A static source (screenshot, flat mockup, still HTML export, single default-state frame) reproduces exactly one thing: the resting, happy-path, motionless frame. It is **underspecified, not a specification of "one default state, no motion, happy path only."** The medium could not carry states, motion, scroll behavior, or edge cases — its silence is a gap to fill, not an instruction to ship a dead, print-like page. Treating "the source didn't say" as "ship it flat" is the most common reason a faithful build still feels like an AI static page.
+
+So do not defer this completeness to the end or gate all of it behind a blocking question. Follow `references/product-liveness.md`, which supplies the concrete kit across 12 dimensions — state design, micro-interactions, real content density, scroll design, depth/layering, business atmosphere, detail polish, edge cases, adaptation, performance, token system, and motion-library choice. Core moves:
+
+- **Author a Liveness section up front** in the spec, listing proposed additions as clearly labeled (`PROPOSED — not in source`), with concrete values.
+- **Split by risk and gate only the risky half.** The **conventional baseline** — the full state set (loading/skeleton, empty, error+retry, pressed, selected, disabled), micro-interactions (press-back, stagger entrance, tab slide, modal, toast), scroll behavior (sticky, lazy-load, reveal), depth (layered shadows, radius scale, frosted bars), easing tokens, adaptation (responsive, safe-area, dark mode), and performance (skeletons, lazy images, transform/opacity-only) — is platform-standard and low-risk. **Apply it as the default and report what you applied; do not block on it.** **Structural / business decisions** — what "add to cart" *does*, where a tap navigates, whether a gallery swipes, which business modules exist (coupons, countdown, live, ranking), and the real data source/shape — change component structure and data flow; **never invent these.** Ask a focused question or ship the resting UI with a labeled assumption and flag them.
+- **Honor a build-it-directly instruction.** If the user said "照着截图做" / "直接实现" / "just build it," apply the conventional baseline and report it — do not stall waiting to approve standard states and micro-interactions. Still surface the structural/business questions.
+- **Choose the animation approach deliberately.** Name the target stack, enumerate its realistic options, and pick one with a one-line trade-off (see the per-stack table in `references/product-liveness.md`) — do not reflexively default to one library, and reuse any library already in the project.
+- **Fix the flatness, not just the stillness.** Missing depth, placeholder content, and a missing token system read as "static" as much as missing motion: apply layered shadows, a consistent radius/spacing/shadow scale, frosted/blur for floating surfaces, and plausible domain-real content — never Lorem ipsum, gray boxes, repeated identical filler, or "title / description / button" density.
+- **Keep it restrained.** Motion should be 克制、高级 (restrained, refined), not flashy — few simultaneous animations, short durations, consistent tokens. A page where everything moves is as wrong as one where nothing does.
+- **`prefers-reduced-motion` and dark-mode fallbacks are mandatory** for every animation and surface.
+- **Run the 15-point product-grade self-check** in `references/product-liveness.md` before claiming the build is not "static."
+
+This does not weaken fidelity: when the source *does* specify a value, motion, or state, reproduce it exactly (above) and do not overwrite it with these defaults. The liveness kit applies only where the source is silent — which, for a static frame, is almost everything except the visible resting layout. Inventing **business modules or real data** the user never specified is scope invention, not liveness — those stay structural and confirm-first.
 
 ### 3c. Persist The Spec As The Development Contract
 
@@ -342,6 +359,7 @@ Append each drift loop to the spec file before the next fix pass. The next pass 
 
 - Use `templates/design-spec-template.md` for full specs.
 - Use `references/visual-fidelity-checklist.md` after implementation or during polish.
+- Use `references/product-liveness.md` when the source is static or thin and the result must feel like a shipped product — it supplies the 12-dimension kit (states, micro-interactions, real content density, scroll design, depth, business atmosphere, detail polish, edge cases, adaptation, performance, token system, motion-library selection), the easing tokens, a 15-point self-check, and a ready-made product-grade prompt.
 - Use platform references when translating a source into Flutter, SwiftUI, Android Compose, Qt/QML, or desktop overlay code.
   - `references/cross-platform-ui-fidelity.md`
   - `references/mobile-native-fidelity.md`
@@ -370,6 +388,13 @@ Avoid these failure modes:
 - Treating a successful compile as proof of visual correctness.
 - Using giant screenshots as the only context when source CSS/HTML/Figma values are available.
 - Ignoring interaction states and motion until the end.
+- Treating a static frame as if it specified "one default state, no motion, happy path only", then shipping exactly that instead of proposing a labeled product-grade liveness layer.
+- Building only the default state — no loading/skeleton, empty, error+retry, pressed, selected, or disabled states — so the page reads as a screenshot.
+- Gating standard states and micro-interactions (tap-back, stagger entrance, skeleton loading) behind a blocking question, then stalling even though the user said to build it directly.
+- Reinventing a thin ad-hoc set of animations/states each time instead of applying the `references/product-liveness.md` kit, or reflexively picking one animation library without naming the stack's alternatives.
+- Shipping `linear` easing, Lorem ipsum, gray placeholder boxes, flat single-shadow surfaces, one font size, or uniform spacing, then wondering why a faithful build "looks static".
+- Skipping dark mode, safe-area, or `prefers-reduced-motion` fallbacks.
+- Inventing business modules (coupons, countdown, live, ranking) or real data the user never specified instead of confirming them first.
 - Using the fast path for motion, multi-state, or multi-component changes.
 - Asking the user to inspect a live preview in a chat where they cannot see it.
 - In HTML-fidelity mode: snapping exact source values to framework scale buckets (`184px` → `w-48`), flattening source DOM nesting, or substituting framework default fonts/animations for source values.

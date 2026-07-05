@@ -191,6 +191,22 @@ Spacing recorded as relationships between elements, not just per-element values.
 - Transform origin:
 - Reduced motion:
 
+## Liveness (only when source is static/thin — see references/product-liveness.md)
+
+- Source-specified motion/state (reproduced, NOT proposed):
+- Stack & animation approach (library + one-line reason):
+- States built (baseline): default / loading-skeleton / empty / error+retry / pressed / selected / disabled / other:
+- Micro-interactions (baseline): tap-back / stagger entrance / tab slide / modal / toast:
+- Scroll behavior (baseline): sticky header / reveal-on-scroll / lazy-load / bottom nav:
+- Depth & detail (baseline): layered shadows / radius scale / frosted bars / gradient masks:
+- Real content (baseline — NO Lorem/gray boxes): domain-real fields used:
+- Adaptation (baseline): responsive / safe-area / dark mode:
+- Performance (baseline): skeletons / lazy images / transform-opacity only / virtualization:
+- Token system: color / type / spacing / radius / shadow / motion tokens defined:
+- Easing/duration tokens:
+- Structural — NEEDING CONFIRMATION (add-to-cart target, nav destinations, business modules, real data source, gallery swipe, landscape):
+- Reduced-motion + dark-mode fallback:
+
 ## Interaction Logic
 
 - Click/tap:
